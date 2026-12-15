@@ -17,3 +17,6 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# внутренние правила для ИИ
+AGENTS.md
