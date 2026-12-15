@@ -1,0 +1,19 @@
+# артефакты сборки
+/target/
+/dist/
+
+# бэкапы и личные данные
+/backup/
+/icons_export/
+/config.json
+/config.json.bak
+/config.json.broken
+/config.json.tmp
+/icons/
+*.log
+
+# среда
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
