@@ -3,7 +3,7 @@
 ; Installs per-user into %LOCALAPPDATA%\Programs\bumdock so settings stay next to the exe.
 
 #define MyAppName "bumdock"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 #define MyAppPublisher "bumdock"
 #define MyAppExeName "bumdock.exe"
 #define MyAppURL "https://github.com/"

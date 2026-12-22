@@ -1139,13 +1139,22 @@ pub unsafe fn open(dock: HWND, owner: HINSTANCE) -> HWND {
 
     let cfg = Config::load();
     let tab = TAB_POSITION;
+    // DPI берём у целевого монитора до создания окна: окно, созданное на
+    // основном, при переносе получает WM_DPICHANGED, а старые w/h ниже
+    // обрезали его регионом до размеров под DPI основного.
+    let wa = crate::monitors::work_of(cfg.monitor);
+    let k = crate::monitors::dpi_of(cfg.monitor) as f32 / 96.0;
+    let w = window_width(k);
+    let h = window_height(tab, k);
+    let x = wa.left + (wa.right - wa.left - w) / 2;
+    let y = wa.top + (wa.bottom - wa.top - h) / 2;
     let mut state = Box::new(Settings {
         cfg,
         tab,
         dragging: None,
         hwnd: HWND::default(),
         dock,
-        k: 1.0,
+        k,
         drop_kind: 0,
         moving: None,
     });
@@ -1155,10 +1164,10 @@ pub unsafe fn open(dock: HWND, owner: HINSTANCE) -> HWND {
         class,
         w!("Настройки дока"),
         WS_POPUP | WS_CLIPCHILDREN,
-        0,
-        0,
-        window_width(1.0),
-        window_height(tab, 1.0),
+        x,
+        y,
+        w,
+        h,
         None,
         None,
         Some(owner),

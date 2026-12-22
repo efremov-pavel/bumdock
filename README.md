@@ -56,14 +56,14 @@ Ready-made builds are in **Releases**. The program is the same, only the deliver
 
 ### Installer
 
-`bumdock-setup-0.1.0.exe` installs the app for the current user into
+`bumdock-setup-0.1.1.exe` installs the app for the current user into
 `%LOCALAPPDATA%\Programs\bumdock` (administrator rights are not required), creates Start menu and
 (optionally) desktop shortcuts, an uninstall entry in Apps and an "Autostart" option. Settings
 and icons are stored next to the program.
 
 ### Portable version
 
-`bumdock-portable-0.1.0.zip` — extract to any folder (or a flash drive) and run `bumdock.exe`.
+`bumdock-portable-0.1.1.zip` — extract to any folder (or a flash drive) and run `bumdock.exe`.
 Nothing is installed; settings and icons live in the same folder, so the folder can be moved as a
 whole.
 
@@ -130,7 +130,7 @@ Installer (Inno Setup 7) and portable archive:
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" "packaging\bumdock.iss"
-# dist\bumdock-setup-0.1.0.exe
+# dist\bumdock-setup-0.1.1.exe
 ```
 
 Details, including building the distributions and testing the installer, are in the

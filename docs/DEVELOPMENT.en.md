@@ -163,7 +163,7 @@ Compress-Archive ...
 ### Testing the installer
 
 ```powershell
-Start-Process "dist\bumdock-setup-0.1.0.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NOICONS","/DIR=`"C:\Temp\test`"" -Wait
+Start-Process "dist\bumdock-setup-0.1.1.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NOICONS","/DIR=`"C:\Temp\test`"" -Wait
 Test-Path "C:\Temp\test\bumdock.exe"
 Start-Process "C:\Temp\test\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
 ```

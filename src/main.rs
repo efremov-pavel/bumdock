@@ -54,6 +54,8 @@ const TIMER_BIN: usize = 2;
 const TIMER_DROP: usize = 3;
 const TIMER_RUN: usize = 5;
 const TIMER_TRIM: usize = 6;
+/// Повторная перекладка окна после смены дисплеев/выхода из сна.
+const TIMER_RELAYOUT: usize = 7;
 /// Событие оболочки пришло — просим пересканировать окна.
 const WM_APP_RESYNC: u32 = 0x8000 + 10;
 
@@ -2203,6 +2205,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_TIMER => {
+            if wparam.0 == TIMER_RELAYOUT {
+                let _ = KillTimer(Some(hwnd), TIMER_RELAYOUT);
+                if let Some(app) = app {
+                    layout_window(app);
+                    app.dirty = true;
+                }
+                return LRESULT(0);
+            }
             if wparam.0 == TIMER_DROP {
                 let _ = KillTimer(Some(hwnd), TIMER_DROP);
                 if let Some(app) = app {
@@ -2572,6 +2582,32 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
+        WM_DISPLAYCHANGE => {
+            // Набор мониторов/основной мог поменяться (сон, выход из системы,
+            // подключение монитора): окно должно вернуться на свой монитор.
+            if let Some(app) = app {
+                layout_window(app);
+                app.dirty = true;
+            }
+            // Перечисление мониторов может ещё не устаканиться — повторим.
+            let _ = SetTimer(Some(hwnd), TIMER_RELAYOUT, 300, None);
+            LRESULT(0)
+        }
+        WM_POWERBROADCAST => {
+            // Только выход из сна/гибернации: перекладка как при смене дисплеев.
+            // Остальные события (в т.ч. запросы на сон) не трогаем и не блокируем.
+            if matches!(
+                wparam.0 as u32,
+                PBT_APMRESUMESUSPEND | PBT_APMRESUMESTANDBY | PBT_APMRESUMEAUTOMATIC
+            ) {
+                if let Some(app) = app {
+                    layout_window(app);
+                    app.dirty = true;
+                }
+                let _ = SetTimer(Some(hwnd), TIMER_RELAYOUT, 300, None);
+            }
+            LRESULT(1)
+        }
         WM_DESTROY => {
             let _ = PostQuitMessage(0);
             LRESULT(0)
